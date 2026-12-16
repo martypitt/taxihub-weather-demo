@@ -1,0 +1,45 @@
+import taxi.http.RequestBody
+import weather.HubHeightWindForecast
+import weather.ForecastValidTime
+
+namespace northwind.wind
+
+[[ Energy a wind farm is expected to generate over a period, in MWh. ]]
+type ExpectedGenerationMwh inherits Decimal
+
+[[ A wind farm's expected output in one hour, in MWh. ]]
+type HourlyExpectedMwh inherits Decimal
+
+[[ How far expected generation falls short of a commitment, in MWh. Negative means a surplus. ]]
+type DeliveryShortfallMwh inherits Decimal
+
+[[ The start of the 12 hours in which a wind farm is expected to generate least (UTC). ]]
+type LowestOutputStart inherits Instant
+
+[[ The end of the 12 hours in which a wind farm is expected to generate least (UTC). ]]
+type LowestOutputEnd inherits Instant
+
+[[ Expected generation in one hour. ]]
+model HourlyGeneration {
+   validTime : ForecastValidTime
+   expectedMwh : HourlyExpectedMwh
+}
+
+[[ A wind farm's expected generation, from a hub-height wind forecast and the farm's power curve. ]]
+model GenerationEstimate {
+   farmId : WindFarmId
+   expectedMwh : ExpectedGenerationMwh
+   lowestOutputStart : LowestOutputStart
+   lowestOutputEnd : LowestOutputEnd
+   hours : HourlyGeneration[]
+}
+
+[[
+Our generation model. It turns a hub-height wind speed forecast into expected output for a wind
+farm, using the farm's turbines and their power curve.
+]]
+@HttpService(baseUrl = "http://windDesk")
+service GenerationModelService {
+   @HttpOperation(method = "POST", url = "/desk/farms/{farmId}/generation-estimate")
+   operation estimateGeneration(farmId : WindFarmId, @RequestBody forecast : HubHeightWindForecast) : GenerationEstimate
+}

@@ -1,0 +1,33 @@
+namespace northwind.wind
+
+[[ Identifies a power delivery contract. ]]
+type DeliveryContractId inherits String
+
+[[ The counterparty a contract delivers power to. ]]
+type Counterparty inherits String
+
+[[ The start of a delivery period (UTC). ]]
+type DeliveryPeriodStart inherits Instant
+
+[[ The end of a delivery period (UTC). ]]
+type DeliveryPeriodEnd inherits Instant
+
+[[ The energy we're contracted to deliver from a wind farm over a period, in MWh. ]]
+type CommittedDeliveryMwh inherits Decimal
+
+[[ A wind farm's contractual delivery commitment over the next 72 hours. ]]
+model DeliveryCommitment {
+   contractId : DeliveryContractId
+   farmId : WindFarmId
+   counterparty : Counterparty
+   periodStart : DeliveryPeriodStart
+   periodEnd : DeliveryPeriodEnd
+   committedMwh : CommittedDeliveryMwh
+}
+
+@HttpService(baseUrl = "http://windDesk")
+service DeliveryCommitmentService {
+   [[ A wind farm's delivery commitment over the next 72 hours. ]]
+   @HttpOperation(method = "GET", url = "/desk/commitments/{farmId}")
+   operation getDeliveryCommitment(farmId : WindFarmId) : DeliveryCommitment
+}

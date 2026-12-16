@@ -1,0 +1,21 @@
+import weather.Latitude
+import weather.Longitude
+import weather.HubHeightMetres
+import weather.HubHeightWindForecast
+
+namespace nvidia.earth2
+
+[[
+NVIDIA Earth-2 wind forecasts.
+
+Hourly wind speed forecasts at turbine hub height for any location, for the next 72 hours,
+produced by Earth-2's AI weather models. Use it to forecast wind farm generation.
+]]
+service Earth2WindForecastService {
+
+   [[
+   Forecast wind speed at turbine hub height for a location, hourly for the next 72 hours.
+   ]]
+   @HttpOperation(method = "GET", url = "http://localhost:18790/earth2/wind/forecast?lat={lat}&lon={lon}&hubHeight={hubHeight}")
+   operation forecastWindAtHubHeight(lat : Latitude, lon : Longitude, hubHeight : HubHeightMetres) : HubHeightWindForecast
+}

@@ -1,0 +1,44 @@
+namespace weather
+
+[[ Latitude in decimal degrees (WGS 84). ]]
+type Latitude inherits Decimal
+
+[[ Longitude in decimal degrees (WGS 84). ]]
+type Longitude inherits Decimal
+
+[[
+Height of a wind turbine's hub (the centre of the rotor) above ground, in metres.
+Wind speed forecasts for power generation are given at hub height.
+]]
+type HubHeightMetres inherits Decimal
+
+[[ Wind speed at turbine hub height, in metres per second. ]]
+type WindSpeedAtHubHeight inherits Decimal
+
+[[ The hour (UTC) that a forecast value applies to. ]]
+type ForecastValidTime inherits Instant
+
+[[ When a forecast was issued (UTC). ]]
+type ForecastIssuedAt inherits Instant
+
+[[ The name of the weather model that produced a forecast. ]]
+type ForecastModelName inherits String
+
+[[ One hour of a wind speed forecast at hub height. ]]
+model HourlyWindSpeed {
+   validTime : ForecastValidTime
+   windSpeed : WindSpeedAtHubHeight
+}
+
+[[
+An hourly forecast of wind speed at turbine hub height, for one location.
+Used to estimate wind farm generation.
+]]
+model HubHeightWindForecast {
+   latitude : Latitude
+   longitude : Longitude
+   hubHeight : HubHeightMetres
+   model : ForecastModelName
+   issuedAt : ForecastIssuedAt
+   hours : HourlyWindSpeed[]
+}

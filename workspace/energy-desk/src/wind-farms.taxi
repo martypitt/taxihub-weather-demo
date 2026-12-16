@@ -1,0 +1,78 @@
+import weather.Latitude
+import weather.Longitude
+import weather.HubHeightMetres
+import weather.HubHeightWindForecast
+
+namespace northwind.wind
+
+[[ Identifies one of our wind farms. ]]
+type WindFarmId inherits String
+
+[[ A wind farm's name. ]]
+type WindFarmName inherits String
+
+[[ The market region a wind farm delivers into, eg ERCOT. ]]
+type MarketRegion inherits String
+
+[[ Identifies a turbine model. ]]
+type TurbineModelId inherits String
+
+[[ A turbine model's name. ]]
+type TurbineModelName inherits String
+
+[[ How many turbines a wind farm has. ]]
+type TurbineCount inherits Int
+
+[[ A turbine's rated (maximum) output, in MW. ]]
+type RatedPowerMw inherits Decimal
+
+[[ A wind farm's nameplate (installed) capacity in MW: its turbine count times each turbine's rated power. ]]
+type InstalledCapacityMw inherits Decimal
+
+[[ The wind speed (m/s) at which a turbine starts generating. ]]
+type CutInWindSpeed inherits Decimal
+
+[[ The wind speed (m/s) at which a turbine reaches its rated output. ]]
+type RatedWindSpeed inherits Decimal
+
+[[ The wind speed (m/s) above which a turbine shuts down. ]]
+type CutOutWindSpeed inherits Decimal
+
+[[ One of our wind farms. ]]
+model WindFarm {
+   id : WindFarmId
+   name : WindFarmName
+   region : MarketRegion
+   latitude : Latitude
+   longitude : Longitude
+   turbineModel : TurbineModelId
+   turbineCount : TurbineCount
+}
+
+[[ A turbine model, with its hub height and power curve. ]]
+model TurbineModel {
+   id : TurbineModelId
+   name : TurbineModelName
+   hubHeight : HubHeightMetres
+   ratedPower : RatedPowerMw
+   cutIn : CutInWindSpeed
+   ratedWindSpeed : RatedWindSpeed
+   cutOut : CutOutWindSpeed
+}
+
+@HttpService(baseUrl = "http://windDesk")
+service WindFarmService {
+   [[ All of our wind farms. ]]
+   @HttpOperation(method = "GET", url = "/desk/farms")
+   operation listWindFarms() : WindFarm[]
+
+   @HttpOperation(method = "GET", url = "/desk/farms/{id}")
+   operation getWindFarm(id : WindFarmId) : WindFarm
+}
+
+@HttpService(baseUrl = "http://windDesk")
+service TurbineCatalogService {
+   [[ A turbine model's specification and power curve. ]]
+   @HttpOperation(method = "GET", url = "/desk/turbine-models/{id}")
+   operation getTurbineModel(id : TurbineModelId) : TurbineModel
+}
